@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mietwäsche24 Sparrechner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0891b2;
+            --primary-dark: #0e7490;
+            --primary-light: #ecfeff;
+            --accent: #f97316;
+            --accent-light: #fff7ed;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Background Pattern */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(8, 145, 178, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.06) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230891b2' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo-icon svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+
+        .logo-text {
+            font-family: 'Fraunces', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .logo-text span {
+            color: var(--primary);
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.75rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Layout */
+        .calculator-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .calculator-layout {
+                grid-template-columns: 1fr 380px;
+                align-items: start;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:nth-child(2) { animation-delay: 0.1s; }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon.primary {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .card-icon.accent {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .card-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 600px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        label .hint {
+            font-weight: 400;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            padding-right: 3.5rem;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--white);
+            color: var(--text);
+            transition: all 0.2s ease;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.1);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Section Divider */
+        .section-divider {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .section-divider span {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* Results Card */
+        .results-card {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .result-item {
+            padding: 1.25rem;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .result-item:hover {
+            transform: translateX(4px);
+        }
+
+        .result-item.current {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border: 1px solid #fecaca;
+        }
+
+        .result-item.service {
+            background: linear-gradient(135deg, var(--primary-light) 0%, #cffafe 100%);
+            border: 1px solid #a5f3fc;
+        }
+
+        .result-item.savings {
+            background: linear-gradient(135deg, var(--success-light) 0%, #a7f3d0 100%);
+            border: 1px solid #6ee7b7;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-item.current .result-label { color: #b91c1c; }
+        .result-item.service .result-label { color: var(--primary-dark); }
+        .result-item.savings .result-label { color: #047857; }
+
+        .result-value {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .result-item.current .result-value { color: #dc2626; }
+        .result-item.service .result-value { color: var(--primary); }
+        .result-item.savings .result-value { color: var(--success); }
+
+        .result-detail {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* Breakdown */
+        .breakdown {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .breakdown-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .breakdown-row:not(:last-child) {
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .breakdown-row span:last-child {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* CTA Button */
+        .cta-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: white;
+            background: linear-gradient(135deg, var(--accent) 0%, #ea580c 100%);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+        }
+
+        .cta-button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Info Tooltip */
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--border);
+            color: var(--text-light);
+            font-size: 0.65rem;
+            font-weight: 700;
+            cursor: help;
+        }
+
+        /* Pulse Animation for Savings */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .result-item.savings.positive {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem 1rem 3rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .result-value {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+                    </svg>
+                </div>
+                <span class="logo-text">Mietwäsche<span>24</span></span>
+            </div>
+            <h1>Sparrechner für Gastgeber</h1>
+            <p class="subtitle">Berechnen Sie in weniger als einer Minute, wie viel Zeit und Geld Sie mit unserem Wäsche-Service sparen können.</p>
+        </header>
+
+        <div class="calculator-layout">
+            <!-- Input Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Ihre Angaben</h2>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>
+                            Anzahl Ferienwohnungen
+                            <span class="info-badge" title="Wie viele Einheiten vermieten Sie?">?</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="units" value="3" min="1" max="100" step="1">
+                            <span class="input-unit">Stück</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Betten pro Wohnung
+                            <span class="hint">(Ø)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="beds" value="4" min="1" max="20" step="1">
+                            <span class="input-unit">Betten</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Belegung pro Monat
+                            <span class="info-badge" title="Durchschnittliche Belegungsnächte pro Wohnung">?</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="nights" value="18" min="1" max="31" step="1">
+                            <span class="input-unit">Nächte</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Ø Aufenthaltsdauer
+                            <span class="hint">(Gäste)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="stayLength" value="4" min="1" max="30" step="1">
+                            <span class="input-unit">Nächte</span>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <span>Zeitaufwand</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Zeit pro Wechsel
+                            <span class="info-badge" title="Abziehen, waschen, trocknen, bügeln, beziehen">?</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="timePerChange" value="45" min="5" max="180" step="5">
+                            <span class="input-unit">Min.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Ihr Stundenlohn
+                            <span class="hint">(Arbeitszeit)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hourlyRate" value="25" min="10" max="100" step="1">
+                            <span class="input-unit">€/Std.</span>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <span>Waschkosten</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Waschladungen pro Wechsel
+                            <span class="info-badge" title="Bettwäsche + Handtücher = meist 2-3 Ladungen">?</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="loadsPerChange" value="2" min="1" max="10" step="1">
+                            <span class="input-unit">Ladungen</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            Kosten pro Ladung
+                            <span class="hint">(Strom, Wasser, Mittel)</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="costPerLoad" value="3.50" min="0.5" max="15" step="0.1">
+                            <span class="input-unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <span>Mietwäsche24 Service</span>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>
+                            Service-Preis pro Bett & Wechsel
+                            <span class="info-badge" title="Komplettset: Bettwäsche, Handtücher, Lieferung & Abholung">?</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="servicePrice" value="8.50" min="1" max="30" step="0.5">
+                            <span class="input-unit">€</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card results-card">
+                <div class="card-header">
+                    <div class="card-icon accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z" />
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Ihr Ergebnis</h2>
+                </div>
+
+                <div class="result-item current">
+                    <div class="result-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Ihre aktuellen Kosten / Monat
+                    </div>
+                    <div class="result-value" id="currentCost">€ 0,00</div>
+                    <div class="result-detail" id="currentDetail">inkl. 0 Std. Arbeitszeit</div>
+                </div>
+
+                <div class="result-item service">
+                    <div class="result-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                        </svg>
+                        Mit Mietwäsche24 / Monat
+                    </div>
+                    <div class="result-value" id="serviceCost">€ 0,00</div>
+                    <div class="result-detail">Frische Wäsche, frei Haus geliefert</div>
+                </div>
+
+                <div class="result-item savings" id="savingsItem">
+                    <div class="result-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+                        </svg>
+                        <span id="savingsLabel">Ihre Ersparnis / Monat</span>
+                    </div>
+                    <div class="result-value" id="savings">€ 0,00</div>
+                    <div class="result-detail" id="savingsDetail">+ 0 Std. gewonnene Freizeit</div>
+                </div>
+
+                <div class="breakdown">
+                    <div class="breakdown-title">Detailberechnung</div>
+                    <div class="breakdown-row">
+                        <span>Wäschewechsel / Monat</span>
+                        <span id="changesPerMonth">0</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Zeitaufwand (Arbeitskosten)</span>
+                        <span id="timeCost">€ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Waschkosten (Material)</span>
+                        <span id="washCost">€ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Jahresersparnis</span>
+                        <span id="yearlySavings">€ 0,00</span>
+                    </div>
+                </div>
+
+                <button class="cta-button" onclick="window.open('mailto:info@mietwaesche24.de?subject=Anfrage%20Sparrechner&body=Guten%20Tag,%0A%0Aich%20interessiere%20mich%20für%20Ihren%20Mietwäsche-Service.%0A%0AMeine%20Angaben:%0A- Ferienwohnungen: ' + document.getElementById('units').value + '%0A- Betten pro Wohnung: ' + document.getElementById('beds').value + '%0A%0ABitte%20kontaktieren%20Sie%20mich%20für%20ein%20individuelles%20Angebot.%0A%0AMit%20freundlichen%20Grüßen', '_blank')">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                    Jetzt unverbindlich anfragen
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2025 Mietwäsche24 · <a href="#">Impressum</a> · <a href="#">Datenschutz</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Format currency in German style
+        function formatCurrency(value) {
+            return '€ ' + value.toLocaleString('de-DE', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            });
+        }
+
+        // Calculate and update results
+        function calculate() {
+            // Get input values
+            const units = parseFloat(document.getElementById('units').value) || 0;
+            const beds = parseFloat(document.getElementById('beds').value) || 0;
+            const nights = parseFloat(document.getElementById('nights').value) || 0;
+            const stayLength = parseFloat(document.getElementById('stayLength').value) || 1;
+            const timePerChange = parseFloat(document.getElementById('timePerChange').value) || 0;
+            const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            const loadsPerChange = parseFloat(document.getElementById('loadsPerChange').value) || 0;
+            const costPerLoad = parseFloat(document.getElementById('costPerLoad').value) || 0;
+            const servicePrice = parseFloat(document.getElementById('servicePrice').value) || 0;
+
+            // Calculate changes per month (per unit, then total)
+            const changesPerUnitPerMonth = Math.ceil(nights / stayLength);
+            const totalChangesPerMonth = changesPerUnitPerMonth * units;
+            const totalBedChanges = totalChangesPerMonth * beds;
+
+            // Calculate time costs
+            const totalMinutesPerMonth = totalChangesPerMonth * timePerChange;
+            const totalHoursPerMonth = totalMinutesPerMonth / 60;
+            const timeCost = totalHoursPerMonth * hourlyRate;
+
+            // Calculate washing costs
+            const totalLoadsPerMonth = totalChangesPerMonth * loadsPerChange;
+            const washCost = totalLoadsPerMonth * costPerLoad;
+
+            // Total current costs
+            const currentCost = timeCost + washCost;
+
+            // Service cost (per bed per change)
+            const serviceCost = totalBedChanges * servicePrice;
+
+            // Savings
+            const savings = currentCost - serviceCost;
+            const yearlySavings = savings * 12;
+
+            // Update display
+            document.getElementById('changesPerMonth').textContent = totalChangesPerMonth;
+            document.getElementById('timeCost').textContent = formatCurrency(timeCost);
+            document.getElementById('washCost').textContent = formatCurrency(washCost);
+            document.getElementById('currentCost').textContent = formatCurrency(currentCost);
+            document.getElementById('currentDetail').textContent = `inkl. ${totalHoursPerMonth.toFixed(1)} Std. Arbeitszeit`;
+            document.getElementById('serviceCost').textContent = formatCurrency(serviceCost);
+            
+            // Handle savings display
+            const savingsItem = document.getElementById('savingsItem');
+            const savingsLabel = document.getElementById('savingsLabel');
+            const savingsElement = document.getElementById('savings');
+            const savingsDetail = document.getElementById('savingsDetail');
+            
+            if (savings >= 0) {
+                savingsLabel.textContent = 'Ihre Ersparnis / Monat';
+                savingsElement.textContent = formatCurrency(savings);
+                savingsDetail.textContent = `+ ${totalHoursPerMonth.toFixed(1)} Std. gewonnene Freizeit`;
+                savingsItem.classList.add('positive');
+                savingsItem.style.background = 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)';
+                savingsItem.style.borderColor = '#6ee7b7';
+                savingsElement.style.color = '#10b981';
+                savingsLabel.style.color = '#047857';
+            } else {
+                savingsLabel.textContent = 'Mehrkosten / Monat';
+                savingsElement.textContent = formatCurrency(Math.abs(savings));
+                savingsDetail.textContent = `Dafür ${totalHoursPerMonth.toFixed(1)} Std. weniger Arbeit`;
+                savingsItem.classList.remove('positive');
+                savingsItem.style.background = 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)';
+                savingsItem.style.borderColor = '#fcd34d';
+                savingsElement.style.color = '#d97706';
+                savingsLabel.style.color = '#92400e';
+            }
+            
+            document.getElementById('yearlySavings').textContent = formatCurrency(Math.abs(yearlySavings)) + (yearlySavings >= 0 ? '' : ' (Mehrkosten)');
+        }
+
+        // Add event listeners to all inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculate);
+            input.addEventListener('change', calculate);
+        });
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
